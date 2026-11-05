@@ -22,6 +22,7 @@ export default function red(api) {
       { id: 'chamber3', path: [V(0, 1.6, 2.6), V(0, 8.8, c2[1] - 0.2), V(0, 8.8, c3[0] + 0.3), V(0, 8.6, (c3[0] + c3[1]) / 2)], look: V(0, 13, c3[1]), say: 'Up the modern stair into the burial chamber. Its floor was dug up by treasure hunters; human remains, possibly Sneferu\u2019s, were found here.' },
     ],
     stats: [['Height', '105 m'], ['Base', '220 m per side']],
+    dims: { h: '105 m', x: '220 m', z: '220 m' },
     sources: 'M. Lehner, <i>The Complete Pyramids</i> (1997, 2008); R. Stadelmann’s Dahshur work; site guides for chamber plan sizes. Overall size, passage slope and chamber heights are published figures. Chamber floor plans and the third chamber’s level are approximate.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',

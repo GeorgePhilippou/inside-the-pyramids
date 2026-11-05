@@ -910,7 +910,7 @@ const WRITING = {
   tut: 'Only the burial chamber is painted; the rest of the tomb was left plain, probably because the king died young and suddenly. Its four walls are listed under Painted walls.',
   seti: 'Almost every wall and ceiling is carved in raised relief and painted, from the Litany of Ra near the entrance to the map of the night sky on the burial chamber\u2019s vault.',
 };
-const toggles = { humans: true, shafts: true, scan: true, marks: true, surround: true, labels: true, cut: false, stone: false, today: true };
+const toggles = { humans: true, shafts: true, scan: true, marks: true, surround: true, labels: true, dims: true, cut: false, stone: false, today: true };
 
 function load(def, fly) {
   if (ctx && walk.on) stopWalk();
@@ -970,6 +970,7 @@ function load(def, fly) {
     el.style.pointerEvents = 'none';
     const o = new CSS2DObject(el); o.position.copy(p); o.userData = { quiet: true }; root.add(o); ctx.labels.push(o);
   }
+  addDims(def);
 
   // Panel
   document.getElementById('eyebrow').textContent = `${def.site}, Egypt · ${def.date}`;
@@ -1171,10 +1172,61 @@ function flyToFeature(id) {
 }
 
 // Toggles
+// ---------- Dimension lines: def.dims gives the published sizes, drawn beside the monument ----------
+const dimLine = new THREE.LineBasicMaterial({ color: COL.mark, transparent: true, opacity: 0.9, depthTest: false, fog: false });
+const dimLead = new THREE.LineDashedMaterial({ color: COL.mark, transparent: true, opacity: 0.6, depthTest: false, fog: false, dashSize: 2, gapSize: 2 });
+function addDims(def) {
+  if (!def.dims) return;
+  const g = new THREE.Group(), line = mat => { const l = new THREE.LineSegments(new THREE.BufferGeometry(), mat); l.renderOrder = 20; l.frustumCulled = false; g.add(l); return l; };
+  const tag = text => {
+    const el = document.createElement('div'); el.className = 'tag dim'; el.textContent = text;
+    const o = new CSS2DObject(el); o.userData = { quiet: true, dim: true }; ctx.root.add(o); ctx.labels.push(o);
+    return o;
+  };
+  ctx.root.add(g);
+  ctx.dims = { g, lines: line(dimLine), lead: line(dimLead), x: tag(def.dims.x), z: tag(def.dims.z), h: tag(''), key: '' };
+}
+// Keep a label on its line but clear of the screen edges and the floating panels: the middle if that is free
+function dimSpot(o, a, b) {
+  const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight, w = (o.userData.w || 90) / 2 + 6, ui = layoutLabels.ui ?? [];
+  for (const t of [0.5, 0.38, 0.62, 0.26, 0.74, 0.14, 0.86]) {
+    _lv.lerpVectors(a, b, t).project(camera);
+    const x = (_lv.x + 1) / 2 * W, y = (1 - _lv.y) / 2 * H, r = { x0: x - w, x1: x + w, y0: y - 13, y1: y + 13 };
+    if (_lv.z < 1 && r.x0 > 0 && r.x1 < W && r.y0 > 0 && r.y1 < H && !overlaps(r, ui)) { o.position.lerpVectors(a, b, t); return true; }
+  }
+  return false;
+}
+// The base lines run along the two sides facing you, and the height stands at the corner to the right of the view
+function placeDims() {
+  const m = ctx.dims;
+  if (!m?.g.visible) return;
+  const def = ctx.def, d = def.dims, bx = def.rings[0][0], bz = bx * (def.zr ?? 1), off = Math.max(5, bx * 0.12), X = bx + off, Z = bz + off, t = off * 0.25;
+  const sx = camera.position.x < 0 ? -1 : 1, sz = camera.position.z < 0 ? -1 : 1, right = _lv.setFromMatrixColumn(camera.matrixWorld, 0);
+  const flip = right.x * sx * X - right.z * sz * Z > 0 ? 1 : -1, cx = flip * sx * X, cz = -flip * sz * Z;   // of the two outline corners
+  const today = toggles.stone && toggles.today && ctx.ext?.today && def.today, top = today || def.rings[def.rings.length - 1][1];
+  const key = [sx, sz, flip, top].join(), y = 0.3, zl = sz * Z, xl = sx * X;
+  if (key === m.key) { for (const [o, a, b, alt] of m.spans) dimSpot(o, a, b) || (alt && dimSpot(o, ...alt)); return; }
+  m.key = key;
+  m.lines.geometry.dispose();
+  m.lines.geometry = new THREE.BufferGeometry().setFromPoints([
+    V(-bx, y, zl), V(bx, y, zl), V(-bx, y, zl - t), V(-bx, y, zl + t), V(bx, y, zl - t), V(bx, y, zl + t),
+    V(xl, y, -bz), V(xl, y, bz), V(xl - t, y, -bz), V(xl + t, y, -bz), V(xl - t, y, bz), V(xl + t, y, bz),
+    V(cx, 0, cz), V(cx, top, cz), V(cx - t, top, cz), V(cx + t, top, cz), V(cx - t, 0, cz), V(cx + t, 0, cz)]);
+  m.lead.geometry.dispose();
+  m.lead.geometry = new THREE.BufferGeometry().setFromPoints(def.shape ? [] : [V(0, top, 0), V(cx, top, cz)]);
+  if (!def.shape) m.lead.computeLineDistances();
+  m.spans = [[m.x, V(-bx, y, zl), V(bx, y, zl)], [m.z, V(xl, y, -bz), V(xl, y, bz)], [m.h, V(cx, 0, cz), V(cx, top, cz), [V(0, top, 0), V(cx, top, cz)]]];   // on a narrow screen the height label can move onto the line from the summit
+  for (const s of m.spans) s[0].position.lerpVectors(s[1], s[2], 0.5);
+  m.h.element.textContent = today ? `${d.today} high today` : `${d.h} high`;
+  m.h.userData.w = 0;
+}
 // true while walking or touring inside a pyramid, where outside labels would show through the walls
 const indoors = () => (walk.on && walk.inside) || (tour.on && tour.inside);
 function refreshLabels() {
+  const dims = toggles.dims && !indoors();
+  if (ctx.dims) ctx.dims.g.visible = dims;
   for (const o of ctx.labels) {
+    if (o.userData.dim) { o.visible = dims; continue; }
     const f = o.userData.id && ctx.byId[o.userData.id];
     const groupVisible = !f || ctx.groups[f.id].visible;
     const hidden = toggles.stone && !toggles.cut && o.userData.id && o.userData.id !== ctx.selected;   // solid stone hides what is inside
@@ -1211,6 +1263,7 @@ toggle(document.getElementById('tg-scan'), 'scan');
 toggle(document.getElementById('tg-marks'), 'marks');
 toggle(document.getElementById('tg-surround'), 'surround');
 toggle(document.getElementById('tg-labels'), 'labels');
+toggle(document.getElementById('tg-dims'), 'dims');
 const op = document.getElementById('opacity');
 op.addEventListener('input', () => { shellMat.opacity = op.value / 100; });
 
@@ -1491,15 +1544,22 @@ const CONTEXT = [
 ];
 
 function renderTimeline() {
-  // Two stretches of time, 2700–2300 BC and 1400–1250 BC, with the 900 years between them left out
-  const SEG = [[2700, 2300, 40, 880], [1550, 1050, 960, 1200]];
+  // Two stretches of time, 2700–2300 BC and 1550–1050 BC, with the 750 years between them left out
+  const SEG = [[2700, 2300, 40, 880], [1550, 1050, 950, 1260]];
   const seg = yr => yr > 1800 ? SEG[0] : SEG[1];
-  const W = 1240, x = yr => { const [a, b, x0, x1] = seg(yr); return x0 + (a - yr) * (x1 - x0) / (a - b); };
+  const W = 1300, x = yr => { const [a, b, x0, x1] = seg(yr); return x0 + (a - yr) * (x1 - x0) / (a - b); };
   const band = DYNASTIES.map(([n, a, b], i) => {
     const [sa, sb] = seg(a), x0 = x(Math.min(a, sa)), x1 = x(Math.max(b, sb));
-    return `<rect x="${x0}" y="8" width="${x1 - x0}" height="26" class="${i % 2 ? 'dyn b' : 'dyn'}"/><text x="${(x0 + x1) / 2}" y="25" class="dyn-t">${n}</text>`;
+    const label = x1 - x0 < 84 ? n.replace(' Dynasty', '') : n;   // a short reign of kings: the number alone fits the band
+    return `<g><title>${n}</title><rect x="${x0}" y="8" width="${x1 - x0}" height="26" class="${i % 2 ? 'dyn b' : 'dyn'}"/><text x="${(x0 + x1) / 2}" y="25" class="dyn-t">${label}</text></g>`;
   }).join('');
-  const kings = KINGS.map(([n, a, b]) => `<rect x="${x(a)}" y="66" width="${x(b) - x(a)}" height="18" rx="3" class="reign${PYRAMIDS.some(p => p.king === n) ? ' ours' : ''}"/><text x="${(x(a) + x(b)) / 2}" y="${x(b) - x(a) < 40 ? 60 : 100}" class="king-t">${n}</text>`).join('');
+  let aboveEnd = 0;   // a short reign's name goes above its bar, or below if the last name above is in the way
+  const kings = KINGS.map(([n, a, b]) => {
+    const cx = (x(a) + x(b)) / 2, half = n.length * 3.4;
+    const above = x(b) - x(a) < 40 && cx - half > aboveEnd + 8;
+    if (above) aboveEnd = cx + half;
+    return `<rect x="${x(a)}" y="66" width="${x(b) - x(a)}" height="18" rx="3" class="reign${PYRAMIDS.some(p => p.king === n) ? ' ours' : ''}"/><text x="${cx}" y="${above ? 60 : 100}" class="king-t">${n}</text>`;
+  }).join('');
   const items = [...CONTEXT.map(c => ({ ...c, ctx: true })), ...PYRAMIDS.filter(p => !p.collection).map(p => ({ name: p.short, year: p.year, def: p }))].sort((a, b) => b.year - a.year);
   const seen = {};
   const marks = items.map((it, i) => {
@@ -1514,8 +1574,8 @@ function renderTimeline() {
     axis += `<line x1="${x0}" y1="226" x2="${x1}" y2="226" class="axis"/>`;
     for (let yr = a; yr >= b; yr -= a < 2000 ? 100 : 50) axis += `<line x1="${x(yr)}" y1="226" x2="${x(yr)}" y2="232" class="tick"/><text x="${x(yr)}" y="248" class="ax-t">${yr} BC</text>`;
   }
-  axis += `<text x="920" y="212" class="ax-t gap-t">750 years left out</text>`;
-  const svg = `<svg class="timeline" viewBox="0 0 ${W} 262" role="img" aria-label="Timeline: Old Kingdom pyramids, 2700 to 2300 BC, and New Kingdom tombs, 1400 to 1250 BC">
+  axis += `<text x="915" y="212" class="ax-t gap-t">750 years left out</text>`;
+  const svg = `<svg class="timeline" viewBox="0 0 ${W} 262" role="img" aria-label="Timeline: Old Kingdom pyramids, 2700 to 2300 BC, and New Kingdom tombs, 1550 to 1050 BC">
     ${band}${kings}${axis}${marks}</svg>`;
   const cards = PYRAMIDS.map(p => `<button type="button" class="pcard" data-id="${p.id}">
       <span class="pcard-icon">${profileSVG(p, 44, 26)}</span>
@@ -1960,7 +2020,7 @@ function layoutLabels() {
     const sel = !!u.id && u.id === ctx.selected;
     const px = u.r ? u.re / dist * focal : 0;             // the feature's size on screen, in pixels
     const f = u.id && ctx.byId[u.id];
-    const pr = sel ? 1e6 : u.quiet ? 5 : u.surround ? 60 : (u.major ? (f.scan || f.mark ? 70 : 100) : 0) + Math.min(px, 60);
+    const pr = sel ? 1e6 : u.dim ? 110 : u.quiet ? 5 : u.surround ? 60 : (u.major ? (f.scan || f.mark ? 70 : 100) : 0) + Math.min(px, 60);
     u.pos = o.getWorldPosition(new THREE.Vector3());
     items.push({ el, u, sel, px, pr, x: (_lv.x + 1) / 2 * W, y: (1 - _lv.y) / 2 * H });
   }
@@ -1980,6 +2040,7 @@ function layoutLabels() {
   for (const { el, u, sel, px, x, y } of items) {
     // behind solid stone? checked a few times a second
     if (!solid) u.behind = false;
+    else if (u.dim) u.behind = false;   // they stand outside the stone, even where a scan's ground rises over them
     else if (layoutLabels.tb === now && (u.quiet || u.surround || sel)) {
       const p = u.pos, d = p.distanceTo(camera.position);
       _occ.set(camera.position, p.clone().sub(camera.position).normalize()); _occ.far = d - 1;
@@ -2183,6 +2244,7 @@ renderer.setAnimationLoop(now => {
   if (ctx.recesses.length) syncRecesses();
   if (ctx.interior) syncInterior();
   if (now - (fadeInside.t ?? 0) > 120) { fadeInside.t = now; fadeInside(); }
+  placeDims();
   renderer.render(scene, camera);
   layoutLabels();
   labelRenderer.render(scene, camera);

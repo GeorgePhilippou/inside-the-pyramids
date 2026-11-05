@@ -28,6 +28,7 @@ export default function menkaure(api) {
       { id: 'burial', path: [up(V(2, fl, 0), 1.0), up(V(-4.5, BCy, 0), 1.0), up(V(-6.4, BCy, 0), 1.2), V(-7.0, BCy + 1.65, -2.4)], look: V(-7.7, BCy + 1.6, 3.3), say: 'Down to the granite burial chamber. Its basalt sarcophagus was lost at sea in 1838 on the way to England.' },
     ],
     stats: [['Original height', 'c. 65 m'], ['Base', '102.2 × 104.6 m']],
+    dims: { h: 'c. 65 m', today: 'c. 61 m', x: '102.2–104.6 m', z: '102.2–104.6 m' },
     sources: 'V. Maragioglio &amp; C. Rinaldi, <i>L’Architettura delle Piramidi Menfite</i> VI (1967); M. Lehner, <i>The Complete Pyramids</i> (2008); R. Howard Vyse (1840). Overall size is surveyed. Interior room sizes come from secondary summaries of these surveys and are approximate.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',

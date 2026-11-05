@@ -29,6 +29,7 @@ export default function unas(api) {
       { id: 'burial', path: [V(-1.2, fl + 1.65, 0), V(-4.3, fl + 1.65, 0)], look: V(BC.x0, fl + 2.6, 0), say: 'The burial chamber, its ceiling painted with stars. Spells to protect the king cover the gable above the sarcophagus.' },
     ],
     stats: [['Original height', '43 m'], ['Base', '57.75 m per side']],
+    dims: { h: '43 m', x: '57.75 m', z: '57.75 m' },
     sources: 'D. Arnold (2003); M. Lehner, <i>The Complete Pyramids</i> (2008); M. Verner, <i>The Pyramids</i> (2001); R. Stadelmann (1985); J. P. Allen, <i>The Ancient Egyptian Pyramid Texts</i> (2005). Room plans and passage lengths are published figures; room heights and the sarcophagus size are approximate, and the inscribed panels show where the texts are, not their actual signs.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',

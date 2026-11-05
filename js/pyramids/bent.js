@@ -28,6 +28,7 @@ export default function bent(api) {
       { id: 'upperChamber', path: [V(-1, lowY + 13, LC.s0 + 0.6), V(-3.5, lowY + 13.5, LC.s0 + 0.6), V(-6.5, 0.5, -1), V(-8.6, UC.y0 + 1, wS), V(-1.5, UC.y0 + 1.65, wS)], look: V(0, UC.y0 + 6, wS + 0.8), say: 'Through the rough connecting tunnel to the upper chamber, still braced with its original cedar beams.' },
     ],
     stats: [['Height', '104.71 m'], ['Base', '189.43 m per side']],
+    dims: { h: '104.71 m', x: '189.43 m', z: '189.43 m' },
     sources: 'A. Fakhry, <i>The Monuments of Sneferu at Dahshur</i> (1959–61); M. Verner, <i>The Pyramids</i> (2001); M. Lehner, <i>The Complete Pyramids</i> (1997, 2008); R. Stadelmann (1997). The west passage angle, the upper chamber’s exact position and the robbers’ tunnel route are approximate.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',

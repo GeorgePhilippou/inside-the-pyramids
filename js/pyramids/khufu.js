@@ -37,6 +37,7 @@ export default function khufu(api) {
       { id: 'relieving', path: [V(3, 44.65, 11.2)], look: V(3, 62, 11.6), say: 'Above this flat ceiling are five more low chambers, stacked to spread the weight of the stone above. Their walls carry the builders\u2019 painted marks naming Khufu.' },
     ],
     stats: [['Original height', '146.6 m'], ['Base', '230.3 m per side']],
+    dims: { h: '146.6 m', today: 'c. 138.5 m', x: '230.3 m', z: '230.3 m' },
     sources: 'W. M. F. Petrie, <i>The Pyramids and Temples of Gizeh</i> (1883); V. Maragioglio &amp; C. Rinaldi, <i>L’Architettura delle Piramidi Menfite</i> IV (1965); M. Lehner, <i>The Complete Pyramids</i> (1997); G. Dormion, <i>La chambre de Chéops</i> (2004); Morishima et al., <i>Nature</i> 552 (2017); Procureur et al., <i>Nature Communications</i> 14 (2023).',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',

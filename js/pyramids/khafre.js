@@ -31,6 +31,7 @@ export default function khafre(api) {
       { id: 'belzoni', path: [V(5.5, 1.65, -1.2)], look: V(5, 3.3, BC.s1), say: 'On the wall: \u201cScoperta da G. Belzoni 2 mar 1818\u201d, painted by the first modern visitor to reach this room.' },
     ],
     stats: [['Original height', '143.5 m'], ['Base', '215.25 m per side']],
+    dims: { h: '143.5 m', today: '136.4 m', x: '215.25 m', z: '215.25 m' },
     sources: 'M. Verner, <i>The Pyramids</i> (2001); M. Lehner, <i>The Complete Pyramids</i> (1997, 2008); W. M. F. Petrie (1883); G. Belzoni’s 1818 account. Overall size is surveyed. The published interior plans give few passage figures online, so passage angles and lengths here are approximate.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',

@@ -55,6 +55,7 @@ export default function sphinx(api) {
       { id: 'cavity', path: [V(52, 7, -22)], look: V(39, -4, 0), say: 'A seismic survey in the early 1990s reported a cavity in the rock under the front paws. No one has entered it, and what it is remains unknown.' },
     ],
     stats: [['Length', '73 m'], ['Height', '20 m']],
+    dims: { h: '20 m', x: '73 m', z: '19 m' },
     sources: 'M. Lehner, <i>Archaeology of an Image: The Great Sphinx of Giza</i> (1991); M. Lehner &amp; Z. Hawass, <i>Giza and the Pyramids</i> (2017); S. Hassan, <i>The Sphinx</i> (1949). Overall size is published. The sculpted body is simplified, and the holes and passages are placed from published descriptions.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The Sphinx', color: 'sand', conf: 'surveyed',

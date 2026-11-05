@@ -29,6 +29,7 @@ export default function djoser(api) {
       { id: 'serdab', path: [V(18, 1.6, -RZ - 6)], look: V(12, 1.5, -RZ - 1.4), say: 'The serdab: a sealed stone box against the north face. A statue of Djoser sat inside, looking out through two eye holes.' },
     ],
     stats: [['Height', '62.5 m'], ['Base', '121 × 109 m']],
+    dims: { h: '62.5 m', x: '121 m', z: '109 m' },
     sources: 'J.-P. Lauer, <i>La pyramide à degrés</i> (1936–39); C. M. Firth &amp; J. E. Quibell, <i>The Step Pyramid</i> (1935); M. Lehner, <i>The Complete Pyramids</i> (2008). Overall size, the building stages, the shaft and the east shafts are published figures. Step heights and the underground network are simplified.',
     features: [
       { id: 'pyramid', group: 'Exterior', name: 'The pyramid', color: 'sand', conf: 'surveyed',
